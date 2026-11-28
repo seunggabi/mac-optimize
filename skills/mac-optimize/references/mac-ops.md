@@ -4,7 +4,7 @@ Read this file when `command -v mac-ops` succeeds or Team 3 finds `com.mac-ops.c
 
 [mac-ops](https://github.com/seunggabi/mac-ops) does the unattended side of this job: a zsh CLI (installed with Homebrew) whose LaunchAgent cleans caches, temp files, logs, and leftovers of removed apps every hour, into its own trash with a 72-hour restore. This skill is the interactive pass: diagnosis, decisions, and anything that needs the user.
 
-Behaviour differs by version, so read `mac-ops version` first and apply only the lines for that version or older. "From 1.5.3" lines describe the next release and are not in 1.5.2.
+Behaviour differs by version, so read `mac-ops version` first and apply only the lines for that version or older.
 
 ## Phase 1: what to read
 
