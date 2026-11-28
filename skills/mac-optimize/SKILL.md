@@ -34,7 +34,7 @@ Unattended hourly cleanup: mac-ops (https://github.com/seunggabi/mac-ops)
 ## Core principles
 
 - **Safety first**: never use `rm -rf` on an original location. Prefer a cache manager's own purge/clean command; otherwise move the target to `/tmp/`. A moved item stays recoverable only until `/tmp` is cleaned (a reboot, or macOS purging old files after about 3 days). The one allowed deletion is emptying paths this run already moved under `/tmp`, after the user approves.
-- **Never touch security software**: do not stop or change corporate security software (Fortinet, AhnLab, Jiran, PNPSecure, Wizvera, and the like). The one exception is a dead leftover of such software that the user explicitly picks after being told what it is; `references/follow-up.md` lists the checks every such item must pass first.
+- **Never touch security software**: do not stop or change corporate security software (Fortinet, AhnLab, Jiran, PNPSecure, Wizvera, and the like). The one exception is a dead leftover of such software that the user explicitly picks after being told what it is; `references/follow-up.md` lists the checks every such item must pass first. Only the main session acts on such an item, in Phase 3; Phase 2 agents only report it. An item that fails or cannot complete any check stays untouched.
 - **Run in parallel**: independent checks and cleanups go to parallel agents.
 - **Before/After reporting**: measure every action before and after and report the numbers.
 - **Verify real free space with `df`**: a `du` figure is not always reclaimable space. Anything moved to `/tmp` stays on the same volume, and APFS clones (for example `/private/var/folders/*/*/X/*.code_sign_clone`, which `du` reports as tens of GB) share blocks with the original, so deleting them frees nothing.
@@ -90,7 +90,7 @@ Other tools and admin actions:
 - Java hprof crash dumps: only the files `find ~ -maxdepth 1 -name 'java_error_in_*.hprof'` lists
 - Keychain leftovers: collect the list only when the user asks for it; offer only entries of apps that are no longer installed and put everything else under "confirm"; saved Wi-Fi passwords are removed from the known-networks list in System Settings, not from the keychain
 - Remove a dead auto-start item only after checking that its app is absent and nothing of it is running. Move a broken launcher symlink only when it is both `-L` and not `-e`. Flag an auto-start item as dead only when a program path was read and that file does not exist
-- Security software, admin rights, restores, and virtualenvs follow Core principles: never touch security software (keywords at the end of this file); use the password dialog only for what the user picked; compare before restoring; move a virtualenv only with its recorded package list
+- Security software, admin rights, restores, and virtualenvs follow Core principles: never touch security software (keywords at the end of this file), apart from the Phase 3 exception in Core principles; use the password dialog only for what the user picked; compare before restoring; move a virtualenv only with its recorded package list
 
 ## Companion tool: mac-ops
 
