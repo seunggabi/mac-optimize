@@ -46,8 +46,8 @@ Type `/mac-optimize`, or just describe the problem: phrases such as "mac is slow
 |---|---|---|
 | `/mac-optimize` | Full workflow: diagnose, five parallel teams, your picks, final report | `/mac-optimize` |
 | `/mac-optimize <focus>` | Diagnose, then only the matching team and its follow-up: `disk`, `memory`, `brew`, `services`, `security` / `health` | `/mac-optimize disk` |
-| `/mac-optimize score` | Re-measure and print only the score table and what blocks a higher score; cleans nothing | `/mac-optimize score` |
-| `/mac-optimize report` | Diagnose and report what it would do; changes nothing (same: `dry-run`) | `/mac-optimize report` |
+| `/mac-optimize score` | Diagnose and run the five teams with every cleanup removed, then print only the score table and what blocks a higher score; changes nothing | `/mac-optimize score` |
+| `/mac-optimize report` | Diagnose, run the five teams with every cleanup removed, and print the full report of what it would do; changes nothing (same: `dry-run`) | `/mac-optimize report` |
 | `/mac-optimize help` | Print the usage summary and stop (same: `usage`, or the same request in Korean) | `/mac-optimize help` |
 | `/mac-optimize <anything else>` | Read as a free-text request; a question gets an answer, not a cleanup | `/mac-optimize why is swap so high?` |
 
@@ -120,7 +120,7 @@ What blocks a higher score, and who has to do it:
 
 ## Related
 
-[mac-ops](https://github.com/seunggabi/mac-ops) is the companion tool for unattended upkeep: a zsh CLI that cleans caches, temp files, logs, and leftovers of removed apps every hour from launchd, into its own trash with a 72-hour restore. This skill does the interactive part: a one-off diagnosis, the decisions only you can make, and a before/after report. When mac-ops is installed, the skill reads its status, settings, and run history, and recommends installing it when you want the cleanup to keep happening without asking.
+[mac-ops](https://github.com/seunggabi/mac-ops) is the companion tool for unattended upkeep: a zsh CLI that cleans caches, temp files, logs, and leftovers of removed apps every hour from launchd, into its own trash with a 72-hour restore. This skill does the interactive part: a one-off diagnosis, the decisions only you can make, and a before/after report. When mac-ops is installed, the skill reads its version first, then `status`, `config`, `runs` and `list-trash`, and previews its next run with `mac-ops run --dry-run`; it reports any setting that moves settings or ends processes. Every mac-ops command that changes something (`run`, `purge`, `restore`, `install`, `uninstall`, `monitor kill`, `monitor setup` / `unsetup`) runs only when you pick it, and `restore --run` only after comparing the trashed copy with the live one. When mac-ops is not installed, the report recommends it if the caches and logs it cleaned will grow back and no other scheduled cleaner is active.
 
 ```bash
 brew install seunggabi/tap/mac-ops
