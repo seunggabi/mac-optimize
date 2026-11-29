@@ -39,11 +39,12 @@ done < "$D/approved.txt"
 SCOPE="full"   # the scope from Invocation: full, a focus word, report, dry-run, score
 D="$HOME/.mac-optimize/rebuild/$(date +%Y%m%d)"; mkdir -p "$D"; RUN="$D/run-$(date +%H%M%S).json"
 touch "$HOME/.mac-optimize/active"   # turns the guard hook on; Phase 4 removes it with rm -f
-printf '{"started":"%s","scope":"%s","teams_launched":[],"teams_finished":[],"picks":[],"df_before":"%s","df_after":null}\n' \
-  "$(date -u +%FT%TZ)" "$SCOPE" "$(df -h /System/Volumes/Data | awk 'NR==2{print $4}')" > "$RUN"
+printf '{"started":"%s","scope":"%s","teams_launched":[],"teams_finished":[],"picks":[],"df_before":"%s","df_after":null,"finished":null}\n' \
+  "$(date -u +%FT%TZ)" "$SCOPE" "$(df -h /System/Volumes/Data | awk 'NR==2{print $(4)}')" > "$RUN"
 # Update a field later with plutil (it edits JSON in place), for example:
 plutil -replace teams_finished -json '[1,4,5]' "$RUN"
-plutil -replace df_after -string "$(df -h /System/Volumes/Data | awk 'NR==2{print $4}')" "$RUN"
+plutil -replace df_after -string "$(df -h /System/Volumes/Data | awk 'NR==2{print $(4)}')" "$RUN"
+plutil -replace finished -string "$(date -u +%FT%TZ)" "$RUN"   # Phase 4 only
 ```
 
 ### Looping over a list in zsh

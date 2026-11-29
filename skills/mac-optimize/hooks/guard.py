@@ -197,6 +197,12 @@ def check(words, depth=0):
         names = [a for a in args[1:] if not a.startswith("-")]
         if "--formula" not in args or not names or "--cask" in args:
             return "brew upgrade only with --formula and an explicit list of names"
+    if prog == "mac-ops":
+        sub = [a for a in args if not a.startswith("-")]
+        if sub[:2] == ["monitor", "kill"]:
+            return "mac-ops monitor kill is the user's to run in their own terminal"
+        if sub[:1] == ["purge"] and "--all" in args:
+            return "mac-ops purge --all deletes unexpired trash: the user's to run in their own terminal"
     if prog == "pkill" and "f" in flags:
         return "pkill -f matches command lines (your own shell too): match by executable and kill -TERM one PID"
     if prog in ("kill", "killall", "pkill") and is_kill_signal(args):
