@@ -1,8 +1,8 @@
 # Phase 3 in detail: collect results and follow up
 
-Read this file before Phase 3 step 1. SKILL.md lists the steps in order; this file says how to carry out each one. The Data-loss rules in SKILL.md apply to every step ("Before any signal" is one of them).
+Read this file before Phase 3 step 1. SKILL.md lists the steps in order; this file says how to carry out each one. The Data-loss rules (short form in SKILL.md, full text in `references/rules.md`) apply to every step ("Before any signal" is one of them).
 
-After the agents finish:
+After the agents finish, record in the run record which teams finished (`teams_finished`; a team that failed or returned nothing is not finished), then:
 
 1. **Java hprof files**: find them with `find ~ -maxdepth 1 -name 'java_error_in_*.hprof'` and move them to `/tmp/` (JVM crash dumps, safe to delete)
 2. **brew upgrade lock conflicts**: if a package failed on a lock, report it and the PID holding the lock (`pgrep -x brew`). Do not kill it

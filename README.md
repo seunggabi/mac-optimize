@@ -23,9 +23,12 @@ The link points at the whole `skills/mac-optimize` folder, so `references/` come
 
 ```
 skills/mac-optimize/
-|-- SKILL.md                    # always loaded (about 24 KB): invocation, principles, data-loss rules, phases, report format
+|-- SKILL.md                    # always loaded (about 12 KB): invocation, short-form rules, phase list
 |-- hooks/guard.py              # PreToolUse guard for the command-level bans (see Guard hook)
 `-- references/                 # loaded only at the step that needs it
+    |-- rules.md                # Core principles and Data-loss rules in full; pasted into every team prompt
+    |-- phase-1-diagnose.md     # Phase 1 commands and summary tables
+    |-- phase-2-teams.md        # how each team prompt is built
     |-- team-1-cache.md         # prompt body of each Phase 2 team
     |-- team-2-brew.md
     |-- team-3-services.md
@@ -34,6 +37,7 @@ skills/mac-optimize/
     |-- recipes.md              # shell patterns pasted into every team prompt
     |-- follow-up.md            # Phase 3: how to carry out each step and each pick
     |-- post-check.md           # Phase 3 step 8
+    |-- phase-4-final.md        # Phase 4 report format and score weights
     `-- mac-ops.md              # only when mac-ops is installed
 ```
 
@@ -54,7 +58,7 @@ skills/mac-optimize/
 
 The wrapper lets everything through when the skill folder or `python3` is missing, so a removed skill never blocks Bash. It is a best-effort check of each simple command (loop and `if` bodies, `sh -c` strings, `find -delete`, `find -exec rm`, `xargs rm` included), not a sandbox: it does not look inside `eval` or scripts. `sh tests/test_guard.sh` checks it with sample commands and runs none of them.
 
-Every rule that prevents data loss is in `SKILL.md` itself, in the Core principles and the Data-loss rules block. The reference files repeat some of them at the step where they apply, and otherwise hold only the details of actions that cannot be reached without reading them (a team's tasks, the recipe for a pick).
+`SKILL.md` keeps a short form of every rule that prevents data loss (Core principles and Data-loss rules), so every invocation sees them. The full text, with the reasons and the evidence from real runs, is `references/rules.md`: the skill reads it before the first step that changes the machine and pastes it into every team prompt. The other reference files repeat some of them at the step where they apply, and otherwise hold only the details of actions that cannot be reached without reading them (a team's tasks, the recipe for a pick).
 
 ## Command usage
 
