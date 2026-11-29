@@ -2,6 +2,8 @@
 
 This file is the body of Team 1's prompt. Core principles and Data-loss rules (`references/rules.md`) and the security keyword list from SKILL.md are pasted into the same prompt, and the prompt states the scope in its first line; where this file seems to allow more, they and the scope win.
 
+When the prompt names mac-ops modules that are enabled, skip the tasks it says they replace and report them as "left to mac-ops" (`references/mac-ops.md`, "Two cleaners"). Everything else below still runs.
+
 Tasks:
 - `pip cache purge`
 - `npm cache clean --force`

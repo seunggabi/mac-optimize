@@ -27,6 +27,18 @@ If `mac-ops help` does not list `runs`, the installed version is older than this
 - A failed last run: read its log in `~/.mac-ops/.logs` (also the rotated `<name>.1` files). Report the cause and its fix; do not change permissions, the ignore file, or the index yourself
 - Parse sizes in both the "1.5GB" and "1.5 GB" forms
 
+## Two cleaners: narrowing Team 1
+
+Two cleaners working the same folders make every finding ambiguous. mac-ops cleans on schedule when `mac-ops status` shows the cleanup agent (`com.mac-ops.cleanup`) as loaded; `command -v mac-ops` alone does not mean anything is cleaned. Then read which modules are enabled from `mac-ops config` (the `Modules.<name>.Enabled` lines) and skip the Team 1 tasks that an enabled module covers:
+
+| Enabled module | Team 1 task to skip |
+|---|---|
+| `log` | moving old log files in `~/Library/Logs` (the old-version folders in `~/Library/Logs/JetBrains` stay with Team 1) |
+| `browser` | the caches of the browsers that module covers (the README names them); other browsers stay with Team 1 |
+| `dev` | `pip cache purge` and `npm cache clean --force` |
+
+The `cache` module keeps the caches of installed and running apps, so it replaces no Team 1 task. For a module not in this table, read what it covers in the README's module table before skipping anything. When the agent is not loaded, or `status` or `config` cannot be read, Team 1 runs in full. In the Phase 1 summary, report the overlap in one line: which modules are enabled and which Team 1 tasks they replace.
+
 ## Reading what it moved
 
 - The cleaned-item count is not comparable across mac-ops versions: read `mac-ops runs` and the paths in `list-trash`, not the totals

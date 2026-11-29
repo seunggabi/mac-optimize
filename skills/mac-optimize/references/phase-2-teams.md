@@ -11,6 +11,8 @@ An agent sees only the prompt you write for it, so a team prompt is built from f
 4. the whole of `recipes.md`; for `report`, `dry-run`, and `score`, preceded by the line "These recipes are reference only: run none of them."
 5. a hard limit for the final report
 
+For Team 1, when mac-ops cleans on schedule (see `mac-ops.md`, "Two cleaners"), add after the scope line one line naming the mac-ops modules that are enabled and the Team 1 tasks they replace, for example "mac-ops cleans hourly with log and browser enabled: skip the ~/Library/Logs task and the Safari, Chrome and Firefox caches".
+
 If a team file cannot be read, do not launch that team; say which file is missing.
 
 Give every agent a hard limit for its final report (for example "under 600 words, tables only, at most 15 rows"). An analysis agent with no limit can exceed the output cap and fail with nothing returned.
