@@ -9,6 +9,7 @@ Behaviour differs by version, so read `mac-ops version` first and apply only the
 ## Phase 1: what to read
 
 - `runs`, `restore --run`, and the health lines of `status` exist from 1.5.0. Run `mac-ops status` (read-only; an `[ALERT]` first line means the last scheduled run failed or is overdue, and a BROKEN or STALE agent line comes with the command that fixes it) and `mac-ops config` (every setting with its source)
+- Run `mac-ops run --dry-run` here, in Phase 1, and keep the list of paths it would move for Team 1's prompt (Team 1 does not run its own preview, which would contend with Team 3's for the run lock). In the Phase 1 summary, name the areas both mac-ops and Team 1 would clean
 - Report every setting that moves settings or ends processes: `DataAction` set to `trash`, an `Action` set to `term` or `prune`, or the `brew` module enabled
 - `status` from 1.5.2 has a `Version:` line (the version of the last real run or purge). When it differs from `mac-ops version`, the next real purge is the first of a new version: see "Trash expiry" below
 - `status` and `list-trash` from 1.5.2 count items whose restore was refused because the original exists again. Report the count: each is a second copy the user may still want to compare
