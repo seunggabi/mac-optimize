@@ -144,6 +144,8 @@ def is_kill_signal(args):
 
 
 def check(words, depth=0, scan_wrappers=True):
+    if len(words) > MAX_WORDS:  # every simple command, including sh -c and find -exec bodies
+        return "a single command of more than %d words is not checked; split it" % MAX_WORDS
     raw = words
     words = strip_prefix(words)
     # Fail closed behind a wrapper: its options are not all known (timeout -s KILL 60, arch -arch
@@ -248,9 +250,6 @@ def main():
     inner = re.findall(r"`([^`]*)`|\$\(([^()]*)\)", command)
     pieces = [command] + [a or b for a, b in inner]
     for words in (w for piece in pieces for w in simple_commands(piece)):
-        if len(words) > MAX_WORDS:  # fail closed instead of risking the hook timeout
-            print("mac-optimize guard blocked: a single command of more than %d words is not checked; split it" % MAX_WORDS, file=sys.stderr)
-            return 2
         reason = check(words)
         if reason:
             print("mac-optimize guard blocked: " + reason, file=sys.stderr)
