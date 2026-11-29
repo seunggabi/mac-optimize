@@ -30,6 +30,7 @@ WRAPPER_POSITIONALS = {"timeout": 1, "script": 1}
 SHELLS = {"sh", "bash", "zsh", "dash"}
 MIN_DOCKER_UNTIL_HOURS = 720
 DEPTH_LIMIT = 3
+MAX_WORDS = 400  # per simple command; longer ones are blocked rather than judged slowly
 
 
 def active():
@@ -142,16 +143,18 @@ def is_kill_signal(args):
     return False
 
 
-def check(words, depth=0):
+def check(words, depth=0, scan_wrappers=True):
     raw = words
     words = strip_prefix(words)
     # Fail closed behind a wrapper: its options are not all known (timeout -s KILL 60, arch -arch
-    # x86_64), so judge every later position as the start of a command, not only the one guessed
+    # x86_64), so judge every later position as the start of a command, not only the one guessed.
+    # One linear pass: the suffixes are judged without another wrapper scan, so the work stays
+    # quadratic in the words of one simple command at most (main() caps that length)
     skipped = raw[:len(raw) - len(words)]
     wrapper_at = next((k for k, w in enumerate(skipped) if w.rsplit("/", 1)[-1].lower() in WRAPPERS), None)
-    if wrapper_at is not None and depth < DEPTH_LIMIT:
+    if scan_wrappers and wrapper_at is not None:
         for k in range(wrapper_at + 1, len(raw)):
-            reason = check(raw[k:], depth + 1)
+            reason = check(raw[k:], depth + 1, scan_wrappers=False)
             if reason:
                 return reason
     if not words:
@@ -245,6 +248,9 @@ def main():
     inner = re.findall(r"`([^`]*)`|\$\(([^()]*)\)", command)
     pieces = [command] + [a or b for a, b in inner]
     for words in (w for piece in pieces for w in simple_commands(piece)):
+        if len(words) > MAX_WORDS:  # fail closed instead of risking the hook timeout
+            print("mac-optimize guard blocked: a single command of more than %d words is not checked; split it" % MAX_WORDS, file=sys.stderr)
+            return 2
         reason = check(words)
         if reason:
             print("mac-optimize guard blocked: " + reason, file=sys.stderr)
