@@ -24,7 +24,9 @@ TMP_PREFIXES = ("/tmp/", "/private/tmp/")
 TMP_VAR_PREFIXES = ("/tmp$", "/private/tmp$")  # "/tmp$p", "/tmp$HOME/..." as in recipes.md
 TMP_ROOT_VARS = ("$HOME", "${HOME}", "$HOME/", "${HOME}/")
 RESERVED = {"do", "then", "else", "elif", "if", "while", "until", "!", "{", "}", "done", "fi"}
-WRAPPERS = {"sudo", "command", "exec", "nohup", "env", "time", "nice"}
+WRAPPERS = {"sudo", "command", "exec", "nohup", "env", "time", "nice", "timeout", "caffeinate", "arch", "script"}
+# Wrappers that take positional words before the command: timeout DURATION cmd, script FILE cmd
+WRAPPER_POSITIONALS = {"timeout": 1, "script": 1}
 SHELLS = {"sh", "bash", "zsh", "dash"}
 MIN_DOCKER_UNTIL_HOURS = 720
 DEPTH_LIMIT = 3
@@ -79,7 +81,7 @@ def strip_prefix(words):
         if w in RESERVED or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w):
             i += 1
             continue
-        name = w.rsplit("/", 1)[-1]
+        name = w.rsplit("/", 1)[-1].lower()  # APFS is case-insensitive: SUDO runs sudo
         if name in WRAPPERS:
             takes_value = WRAPPER_VALUE_OPTS.get(name, set())
             i += 1
@@ -87,6 +89,7 @@ def strip_prefix(words):
                 i += 2 if words[i] in takes_value else 1  # sudo -u root, nice -n 5, env -u NAME
             if i < len(words) and words[i] == "--":
                 i += 1
+            i += WRAPPER_POSITIONALS.get(name, 0)
             continue
         break
     return words[i:]
@@ -144,7 +147,7 @@ def check(words, depth=0):
     if not words:
         return None
     words = [words[0].lstrip("({")] + words[1:]
-    prog = words[0].rsplit("/", 1)[-1]
+    prog = words[0].rsplit("/", 1)[-1].lower()  # APFS is case-insensitive: RM runs rm
     args = words[1:]
     if prog == "docker-compose":
         prog, args = "docker", ["compose"] + args
@@ -198,10 +201,11 @@ def check(words, depth=0):
         if "--formula" not in args or not names or "--cask" in args:
             return "brew upgrade only with --formula and an explicit list of names"
     if prog == "mac-ops":
-        sub = [a for a in args if not a.startswith("-")]
-        if sub[:2] == ["monitor", "kill"]:
+        low = [a.lower() for a in args]
+        sub = [a for a in low if not a.startswith("-")]
+        if "monitor" in sub and "kill" in sub[sub.index("monitor") + 1:]:
             return "mac-ops monitor kill is the user's to run in their own terminal"
-        if sub[:1] == ["purge"] and "--all" in args:
+        if "purge" in sub and any(a.startswith("--a") or a == "-a" for a in low):  # fail closed on --all and abbreviations
             return "mac-ops purge --all deletes unexpired trash: the user's to run in their own terminal"
     if prog == "pkill" and "f" in flags:
         return "pkill -f matches command lines (your own shell too): match by executable and kill -TERM one PID"
