@@ -61,15 +61,25 @@ def simple_commands(command):
         yield current
 
 
+WRAPPER_VALUE_OPTS = {"-u", "-g", "-C", "-h", "-p", "-n", "-U", "-D", "-r", "-t", "-S"}
+
+
 def strip_prefix(words):
-    """Drop shell keywords, env assignments, and wrappers such as sudo."""
+    """Drop shell keywords, env assignments, and wrappers such as sudo with their options."""
     i = 0
     while i < len(words):
         w = words[i]
         if w == "for":  # `for NAME in ...`: the body is checked after `do`
             return []
-        if w in RESERVED or w in WRAPPERS or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w):
+        if w in RESERVED or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w):
             i += 1
+            continue
+        if w.rsplit("/", 1)[-1] in WRAPPERS:
+            i += 1
+            while i < len(words) and words[i].startswith("-") and words[i] != "--":
+                i += 2 if words[i] in WRAPPER_VALUE_OPTS else 1  # sudo -u root, nice -n 5, env -u NAME
+            if i < len(words) and words[i] == "--":
+                i += 1
             continue
         break
     return words[i:]
@@ -80,6 +90,8 @@ def short_flags(words):
 
 
 def tmp_target_ok(t):
+    if ".." in t.split("/") or re.search(r"[*?\[`]|\$\(", t):  # traversal, globs, command substitution
+        return False
     if t.startswith(TMP_VAR_PREFIXES):
         rest = "$" + t.split("$", 1)[1]
         return rest not in TMP_ROOT_VARS  # never all of /tmp$HOME at once
@@ -91,7 +103,11 @@ def tmp_target_ok(t):
 
 def check_rm(args):
     flags = short_flags(args)
-    targets = args[args.index("--") + 1:] if "--" in args else [a for a in args if not a.startswith("-")]
+    if "--" in args:
+        cut = args.index("--")
+        targets = [a for a in args[:cut] if not a.startswith("-")] + args[cut + 1:]
+    else:
+        targets = [a for a in args if not a.startswith("-")]
     if any(".mac-ops/.trash" in t for t in targets):
         return "never delete ~/.mac-ops/.trash by hand (mac-ops purges it)"
     if flags & {"r", "R"} or "--recursive" in args:
@@ -126,8 +142,9 @@ def check(words, depth=0):
     flags = short_flags(args)
     joined = " ".join(args)
 
-    if prog in SHELLS and "-c" in args and depth < DEPTH_LIMIT:
-        i = args.index("-c")
+    c_flag = next((k for k, a in enumerate(args) if re.match(r"^-[A-Za-z]*c[A-Za-z]*$", a)), None)
+    if prog in SHELLS and c_flag is not None and depth < DEPTH_LIMIT:  # -c, -ec, -lc, ...
+        i = c_flag
         if i + 1 < len(args):
             for inner in simple_commands(args[i + 1]):
                 reason = check(inner, depth + 1)
@@ -138,8 +155,9 @@ def check(words, depth=0):
     if prog == "find":
         if "-delete" in args:
             return "find -delete removes in place: list the matches and move them to /tmp instead"
-        if "-exec" in args or "-execdir" in args:
-            i = args.index("-exec") if "-exec" in args else args.index("-execdir")
+        exec_at = next((k for k, a in enumerate(args) if a in ("-exec", "-execdir", "-ok", "-okdir")), None)
+        if exec_at is not None:
+            i = exec_at
             rest = [a for a in args[i + 1:] if a not in (";", "+", "{}")]
             if rest and rest[0].rsplit("/", 1)[-1] == "rm" and (short_flags(rest) & {"r", "R"} or "--recursive" in rest):
                 return "find -exec rm -r: targets are not visible to the guard; list them and move each to /tmp"
@@ -147,8 +165,11 @@ def check(words, depth=0):
             if reason:
                 return reason
     if prog == "xargs":
-        rest = [a for a in args if not a.startswith("-")]
-        if rest and rest[0].rsplit("/", 1)[-1] == "rm" and (flags & {"r", "R"} or "--recursive" in args):
+        k = 0
+        while k < len(args) and args[k].startswith("-"):
+            k += 2 if args[k] in ("-n", "-I", "-J", "-L", "-P", "-s", "-E", "-R", "-S") else 1  # options with a value
+        rest = args[k:]
+        if rest and rest[0].rsplit("/", 1)[-1] == "rm" and (short_flags(rest) & {"r", "R"} or "--recursive" in rest):
             return "xargs rm -r: targets are not visible to the guard; move them to /tmp one by one"
     if prog == "docker":
         if re.search(r"\bvolume\s+(prune|rm)\b", joined) or "--volumes" in args:
