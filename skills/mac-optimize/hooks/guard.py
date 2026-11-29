@@ -184,7 +184,10 @@ def check(words, depth=0):
         if re.search(r"\bvolume\s+(prune|rm)\b", joined) or "--volumes" in args:
             return "docker volumes may hold database data: no volume prune/rm and no --volumes"
         joined = " ".join(args)
-        if ((args[:1] == ["compose"] and "down" in args) or args[:1] == ["rm"]) and "v" in short_flags(args):
+        sub = [a for a in args if not a.startswith("-")]  # skips global options such as --context x
+        compose_down = "compose" in sub and "down" in sub[sub.index("compose"):]
+        container_rm = "rm" in sub and (sub.index("rm") == 0 or sub[sub.index("rm") - 1] in ("container",) or "container" not in sub)
+        if (compose_down or container_rm) and "v" in short_flags(args):
             return "-v removes volumes, which may hold database data"
         if re.search(r"\bsystem\s+prune\b", joined):
             return "use docker image prune / builder prune with --filter until=720h, not system prune"
