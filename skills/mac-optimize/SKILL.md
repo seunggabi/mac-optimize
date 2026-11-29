@@ -1,6 +1,12 @@
 ---
 name: mac-optimize
 description: "Full macOS system check and cleanup. Analyzes memory, CPU, and disk usage, cleans caches/logs/temp files, updates Homebrew packages, stops unneeded background services, and reviews auto-start items. Use when the user mentions 'mac cleanup', 'system optimize', 'mac is slow', 'disk cleanup', 'out of memory', 'clear cache', 'system check', or in Korean '컴퓨터 최적화', '시스템 정리', '맥 느려', '디스크 정리', '메모리 부족', '캐시 정리', '시스템 점검'."
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: 'g=; for d in "$HOME/.claude/skills/mac-optimize" "${CLAUDE_PROJECT_DIR:-.}/.claude/skills/mac-optimize"; do [ -f "$d/hooks/guard.py" ] && g="$d/hooks/guard.py" && break; done; [ -n "$g" ] && command -v python3 >/dev/null || exit 0; exec python3 "$g"'
 ---
 
 # macOS System Optimize
@@ -40,12 +46,12 @@ Unattended hourly cleanup: mac-ops (https://github.com/seunggabi/mac-ops)
 - **Verify real free space with `df`**: a `du` figure is not always reclaimable space. Anything moved to `/tmp` stays on the same volume, and APFS clones (for example `/private/var/folders/*/*/X/*.code_sign_clone`, which `du` reports as tens of GB) share blocks with the original, so deleting them frees nothing.
 - **Report instead of acting when evidence conflicts**: if signs disagree about which copy is in use (for example the Dock and a CLI launcher point at different copies), or the item is settings or data, do not move it. Hand it to the user with the evidence.
 - **Compare before restoring**: before any restore that replaces a live directory, compare the two (key files present, counts, sizes, modification times) and show the user the table. When the live copy is newer or more complete, do not swap. Preserve the trashed copy from expiry instead: clone it into the run's record directory with `cp -Rc <trashed copy> ~/.mac-optimize/rebuild/<YYYYMMDD>/` (an APFS clone, which costs no space on the same volume) and say where it is. Clone it the same way before the cleaner is upgraded, reinstalled, or started again: its trash keeps its own expiry clock, every run of it purges what has expired, and a version change can change the clock (mac-ops 1.5.0 began expiring items that 1.4 had kept indefinitely; the 24-hour grace from 1.5.2 applies once per item, so it delays expiry, it does not stop it). A cleaner's restore that refuses because the original path exists again is working as intended: compare in place, and never move the live copy aside to make the restore go through. In one run a browser profile in a cleaner's trash looked like the thing to restore, but it had no `Login Data`, `History`, or `Cookies` (it was moved while the browser was running and only part of it arrived), 5 extensions against 18, and the same 386 bookmarks the live profile had already synced back.
-- **Re-measure only when run recently**: if the last run was the same day, do not repeat finished cleanups. Re-run Phase 1 and give agents only the areas not yet examined.
+- **Re-measure only when run recently**: if the last run was the same day, do not repeat finished cleanups. Re-run Phase 1 and give agents only the areas not yet examined. Tell which from the run records (`run-*.json`, see "Keep the record outside `/tmp`"): a team listed under `teams_finished` was examined, one listed only under `teams_launched` was not finished. A day directory without a run record comes from an older version of this skill: infer from `moved.txt` and the admin scripts, and say in one line that you inferred it.
 - **An old modification time does not mean unused**: a `.venv` or `node_modules` untouched for 30 days can still be executed every day. Even when the user approves deleting build output, leave out any repository that has a live process working in it (a terminal session, an IDE, a coding agent), or name those repositories and ask again.
 - **Record how to rebuild before removing**: "regenerable" is only true if the recipe exists. Before moving a virtualenv, save its Python version (`pyvenv.cfg`) and its package list to a file kept with the list of moved paths. Take the list with `uv pip freeze --python <venv>/bin/python`, or `<venv>/bin/python -m pip freeze` when uv is not installed (a virtualenv created by uv has no pip, so `<venv>/bin/pip` does not exist there). An empty list from a non-empty virtualenv means the command failed, not that nothing is installed. If there is no lock file or requirements file and the list cannot be taken, do not move it. In one real run a virtualenv with no requirements file could not be rebuilt at all, and two others came back at 14MB instead of 219MB because hand-installed packages were not recorded anywhere.
 - **Uninstall managed apps through their manager**: an app installed by JetBrains Toolbox, Homebrew, or a similar manager should be removed with that manager. Removing the bundle by hand leaves a dead entry in the manager, and the manager may delete the CLI launcher it generated (for example `/usr/local/bin/pycharm`).
-- **Opening a manager is an action**: a manager window can start work nobody asked for, and a cancelled auto-update is not a stopped auto-update. Opening JetBrains Toolbox to uninstall one app started major-version update downloads for every installed IDE; they restarted after being cancelled, and within ten minutes all four IDEs were installed at the next major version (2025.3 to 2026.3), which the user had not asked for and which can fall outside a perpetual licence. Before opening a manager, read whether its auto-update is on (if you cannot read the setting, ask the user) and tell the user what opening it will do. If the user does not want updates, have them turn auto-update off first, or do not open it. Record each app's version before (`defaults read "<app>/Contents/Info.plist" CFBundleShortVersionString`), compare afterwards, and report any change and anything you could not stop. JetBrains Toolbox keeps the previous builds under `~/Library/Caches/JetBrains/Toolbox/backup` (12.5GB in that run) for rollback, so do not list that folder as a cache to clean in the same run.
-- **Keep the record outside `/tmp`**: write the list of moved paths and the rebuild recipes to `~/.mac-optimize/rebuild/<YYYYMMDD>/` as you go. A scratch directory under `/tmp` is emptied by the same reboot that empties the moved files, which leaves nothing to restore from.
+- **Opening a manager is an action**: a manager window can start work nobody asked for, and a cancelled auto-update is not a stopped auto-update. Opening JetBrains Toolbox to uninstall one app started major-version update downloads for every installed IDE; they restarted after being cancelled, and within ten minutes all four IDEs were installed at the next major version (2025.3 to 2026.3), which the user had not asked for and which can fall outside a perpetual licence. Before opening a manager, read whether its auto-update is on (if you cannot read the setting, ask the user) and tell the user what opening it will do. If the user does not want updates, have them turn auto-update off first, or do not open it. Record each app's version before (`defaults read "<app>/Contents/Info.plist" CFBundleShortVersionString`), compare afterwards, and report any change and anything you could not stop. JetBrains Toolbox keeps the previous builds under `~/Library/Caches/JetBrains/Toolbox/backup` (12.5GB in that run) for rollback, so that folder is never cleaned as a cache (Data-loss rules).
+- **Keep the record outside `/tmp`**: write the list of moved paths and the rebuild recipes to `~/.mac-optimize/rebuild/<YYYYMMDD>/` as you go, and a run record for each run (`run-<HHMMSS>.json`: scope, teams launched and finished, Phase 3 picks, `df` before and after; recipe in `references/recipes.md`), written at the start of Phase 1 and updated after Phase 2 and Phase 4. A scratch directory under `/tmp` is emptied by the same reboot that empties the moved files, which leaves nothing to restore from.
 - **Admin rights come from a password dialog, and only for what the user picked**: `sudo` cannot read a password without a terminal. For an admin action the user chose in Phase 3, write the commands to a script, show the user the script, and then run it with `osascript -e 'do shell script "<script>" with prompt "<what and why>" with administrator privileges'`. Never use the dialog for anything the user did not pick. Phase 2 agents never use the dialog, and the commands in the "sudo commands" step stay with the user. The dialog blocks until the user answers: say that a password window is open, and never start a second copy while one is waiting.
 - **Two macOS path traps**: `/tmp` is a symlink to `/private/tmp`, so `find /tmp ...` reports the link and scans nothing; search `/private/tmp` (or `/tmp/`). APFS is case-insensitive by default, so `Foo` and `foo` name the same file: lowercase both sides (`${name:l}` in zsh) before deciding that a name is protected, installed, or different.
 
@@ -53,11 +59,13 @@ Unattended hourly cleanup: mac-ops (https://github.com/seunggabi/mac-ops)
 
 Each rule here prevents losing data, settings, work in progress, or a licence. They apply in every phase, go into every team prompt together with Core principles, and win over any step that seems to say otherwise.
 
+`hooks/guard.py` backs the command-level bans below (recursive `rm` outside `/tmp`, anything under `~/.mac-ops/.trash`, Docker volume prunes and unfiltered image or build-cache prunes, `brew upgrade` without `--formula` and names, `pkill -f`, `-KILL`, `dump-keychain -d`, a keychain delete without `-a`, `softwareupdate --install`, Time Machine snapshot deletion). It acts only while `~/.mac-optimize/active` exists and is less than 12 hours old: touch it at the start of Phase 1 and remove it (`rm -f`) at the end of Phase 4, so outside a run it blocks nothing. The frontmatter registers it once the skill is invoked; whether it also covers Phase 2 agents depends on the user having added it to `settings.json` (README). Under `/tmp` it allows a recursive `rm` only of a path at least three levels deep (`/tmp/Users/<you>/<item>`) or of `"/tmp$p"` for a recorded path, never all of `/tmp$HOME`. A command it blocks is a rule hit, not an obstacle: never rephrase the command to get past it (through `sh -c`, `eval`, backticks, a script, or a variable), and never remove or age the marker to switch it off. Write `/tmp` paths with a literal `/tmp` prefix (`"/tmp$p"`, `"/tmp$HOME/..."`) so the guard can tell them apart.
+
 Files and caches:
 - Move app caches (`Cache`, `Code Cache`, `GPUCache`, `Service Worker/CacheStorage`) only when the app is not running (check with `ps -eo comm`)
 - Do not move anything a running process holds open (`lsof +D <dir>` lists the holders; a sqlite database in use is the usual case)
 - Some caches are not caches: leave `ms-playwright` (browser binaries that running tools use), `ms-playwright-mcp` (can hold a browser profile), and `JetBrains` (indexes) in `~/Library/Caches`. `~/Library/HTTPStorages` (cookies, so logins) and `~/Library/WebKit` (local storage, IndexedDB) are data, not caches
-- Leave `~/Library/Caches/JetBrains/Toolbox/backup` out of a run in which Toolbox updated an IDE: it holds the previous builds for rollback. Keep core IDE caches (indexes and the like)
+- Never clean `~/Library/Caches/JetBrains/Toolbox/backup` as a cache, whenever the update happened: it holds the previous builds for rollback, and the update usually ran before this run (a day earlier in one run). The same goes for the cache folders of an older version next to the installed one (`IntelliJIdea2025.3` beside `IntelliJIdea2026.3`), which a rollback uses. Report their sizes and offer them in the Phase 3 question, saying that removing them ends rollback to that version and that a perpetual licence may not cover the newer one. Keep core IDE caches (indexes and the like)
 - For the uv cache use `uv cache prune` (unused entries only). `uv cache clean` removes environments that a running `uvx` tool is executing from
 - `find` may reject relative dates: where `find` is `bfs`, `-newermt "3 days ago"` fails with "Invalid timestamp" (`/usr/bin/find` accepted both forms). Pass an absolute time (`-newermt "$(date -v-3d '+%Y-%m-%d %H:%M:%S')"`) and do not send stderr to `/dev/null` on a test that decides what gets moved: a failed test reads as "nothing recent"
 - The user temp directory (`getconf DARWIN_USER_TEMP_DIR`) is report-only: sockets, `TemporaryItems`, `com.apple.*`, and `*.code_sign_clone` entries can belong to live daemons or updaters
@@ -100,6 +108,8 @@ When `command -v mac-ops` succeeds, or Team 3 finds `com.mac-ops.cleanup`, read 
 ## Workflow
 
 ### Phase 1: Diagnose system state (do this yourself)
+
+Write the run record and touch the guard marker first (`references/recipes.md`, "Run record"), then read the same day's earlier records if any.
 
 Get a quick picture of the system. Run these **in parallel**:
 
@@ -148,10 +158,10 @@ Summarize the diagnosis for the user as tables:
 
 ### Phase 2: Parallel agent teams
 
-Launch 5 agents **at the same time** in the background.
+Launch 5 agents **at the same time** in the background, and set `teams_launched` in the run record as you launch them.
 
 An agent sees only the prompt you write for it, so a team prompt is built from files, never from the one-line purposes below. Right before launching team N, read its file and build the prompt from, in this order:
-1. a first line stating the scope from Invocation (full, a focus word, `report`, `dry-run`, or `score`), then the whole of `references/team-N-*.md` (table below), minus every task that changes the machine when the scope is `report`, `dry-run`, or `score`
+1. a first line stating the scope from Invocation (full, a focus word, `report`, `dry-run`, or `score`); for Team 1 also the disk pressure from Phase 1 (`low` when the Data volume has at least 20% and at least 100GB free, both on purpose so that a small disk never counts as low; otherwise `high`) and, when mac-ops is installed, its enabled modules from `mac-ops config` and the paths its Phase 1 preview listed; then the whole of `references/team-N-*.md` (table below), minus every task that changes the machine when the scope is `report`, `dry-run`, or `score`
 2. Core principles and Data-loss rules from this file
 3. the security keyword list (end of this file)
 4. the whole of `references/recipes.md`; for `report`, `dry-run`, and `score`, preceded by the line "These recipes are reference only: run none of them."
@@ -171,6 +181,8 @@ Give every agent a hard limit for its final report (for example "under 600 words
 
 ### Phase 3: Collect results and follow up
 
+Record in the run record which teams finished before you start.
+
 After the agents finish (or at once on a same-day run that launches no team), read `references/follow-up.md` and `references/recipes.md` before step 1; every move in Phase 3 uses the collision-safe pattern in `recipes.md`. The lines below give the order; that file says how to carry out each step, and a step is done only when it is done as written there.
 
 1. **Java hprof files**: move JVM crash dumps in the home directory to `/tmp/`
@@ -185,7 +197,7 @@ After the agents finish (or at once on a same-day run that launches no team), re
 
 ### Phase 4: Final report
 
-When everything is done, write the final report in this format:
+When everything is done, update the run record (`teams_finished`, `picks`, `df_after`), remove the guard marker (`rm -f ~/.mac-optimize/active`), and write the final report in this format:
 
 ```
 ## Final system optimization report

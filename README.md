@@ -24,6 +24,7 @@ The link points at the whole `skills/mac-optimize` folder, so `references/` come
 ```
 skills/mac-optimize/
 |-- SKILL.md                    # always loaded (about 24 KB): invocation, principles, data-loss rules, phases, report format
+|-- hooks/guard.py              # PreToolUse guard for the command-level bans (see Guard hook)
 `-- references/                 # loaded only at the step that needs it
     |-- team-1-cache.md         # prompt body of each Phase 2 team
     |-- team-2-brew.md
@@ -35,6 +36,23 @@ skills/mac-optimize/
     |-- post-check.md           # Phase 3 step 8
     `-- mac-ops.md              # only when mac-ops is installed
 ```
+
+### Guard hook
+
+`hooks/guard.py` blocks the commands the Data-loss rules forbid (recursive `rm` outside `/tmp`, Docker volume prunes, bare `brew upgrade`, `pkill -f`, `kill -9`, `security dump-keychain -d`, `softwareupdate --install`, Time Machine snapshot deletion). It acts only during a run: the skill creates `~/.mac-optimize/active` in Phase 1 and removes it at the end, and a marker older than 12 hours is ignored, so the hook never gets in the way of other work. If a run stops before its end, the marker keeps the guard on for up to 12 hours in every session; delete `~/.mac-optimize/active` yourself to end it sooner. `SKILL.md` registers it in its frontmatter when the skill is invoked. Claude Code does not document whether a skill's hooks reach the agents the skill launches, so for the five Phase 2 teams add it to `~/.claude/settings.json` too (settings hooks apply to subagents):
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "g=~/.claude/skills/mac-optimize/hooks/guard.py; [ -f \"$g\" ] && command -v python3 >/dev/null || exit 0; exec python3 \"$g\"" }] }
+    ]
+  }
+}
+```
+
+The wrapper lets everything through when the skill folder or `python3` is missing, so a removed skill never blocks Bash. It is a best-effort check of each simple command (loop and `if` bodies, `sh -c` strings, `find -delete`, `find -exec rm`, `xargs rm` included), not a sandbox: it does not look inside `eval` or scripts. `sh tests/test_guard.sh` checks it with sample commands and runs none of them.
 
 Every rule that prevents data loss is in `SKILL.md` itself, in the Core principles and the Data-loss rules block. The reference files repeat some of them at the step where they apply, and otherwise hold only the details of actions that cannot be reached without reading them (a team's tasks, the recipe for a pick).
 
@@ -78,7 +96,7 @@ archived projects. Leave the agent sessions and the apps alone.
 /mac-optimize report
 ```
 
-**Find your records.** Every run keeps the list of moved paths and the rebuild recipes (Python version and package list of each removed virtualenv) in `~/.mac-optimize/rebuild/<YYYYMMDD>/`, outside `/tmp`, so they survive a reboot:
+**Find your records.** Every run keeps the list of moved paths and the rebuild recipes (Python version and package list of each removed virtualenv) in `~/.mac-optimize/rebuild/<YYYYMMDD>/`, outside `/tmp`, so they survive a reboot, with a `run-<HHMMSS>.json` per run (scope, teams, picks, free space before and after):
 ```bash
 ls ~/.mac-optimize/rebuild/
 ```
@@ -111,7 +129,8 @@ What blocks a higher score, and who has to do it:
 
 ## Safety rules
 
-- Never uses `rm -rf`. It runs a cache manager's own command or moves the target to `/tmp$HOME/...`.
+- Never uses `rm -rf`. It runs a cache manager's own command or moves the target to `/tmp$HOME/...`. The guard hook blocks the forbidden commands even if an agent misreads a rule.
+- With plenty of free space it moves nothing: it runs the cache managers' own commands and asks you about the rest, because a move to `/tmp` frees nothing and a reboot deletes it.
 - Never touches security software (VPN, antivirus, DLP, certificate tools).
 - Does not run `sudo`, install macOS updates, upgrade casks, stop services, prune Docker, or end processes on its own. It lists them and acts only on what you pick. An admin action you picked runs through a macOS password dialog, after it shows you the script. A plaintext secret is reported with its value masked.
 - Keeps the list of moved paths and the rebuild recipes in `~/.mac-optimize/rebuild/<date>/`, so they survive the reboot that empties `/tmp`.

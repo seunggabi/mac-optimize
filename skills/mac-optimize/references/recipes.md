@@ -14,6 +14,36 @@ mv ~/Library/Caches/SomeApp "/tmp$HOME/Library/Caches/SomeApp"
 
 # Avoid collisions (add a timestamp when the target exists)
 mv ~/some/path "/tmp$HOME/some/path_$(date +%Y%m%d_%H%M%S)"
+
+# Record every move in moved.txt: one line per move, the destination without its /tmp prefix
+# (the source path, plus the timestamp suffix when one was added). The emptying loop matches
+# these lines exactly, so never write "src -> dst" or a note on the same line
+dst="/tmp$HOME/some/path_20261129_143022"
+printf '%s\n' "${dst#/tmp}" >> "$HOME/.mac-optimize/rebuild/$(date +%Y%m%d)/moved.txt"
+```
+
+### Emptying approved /tmp paths
+```bash
+# One path at a time, with the literal /tmp prefix the guard hook expects. approved.txt (in the
+# run's record directory) holds the paths the user approved; each must also be in moved.txt,
+# be non-empty, and be at least three levels deep, so an empty line never becomes "/tmp"
+D="$HOME/.mac-optimize/rebuild/$(date +%Y%m%d)"
+while IFS= read -r p; do
+  [ -n "$p" ] && [ "$(printf '%s' "$p" | tr -cd / | wc -c)" -ge 3 ] && grep -qxF -- "$p" "$D/moved.txt" || { echo "skip: [$p]"; continue; }
+  [ -e "/tmp$p" ] && rm -rf -- "/tmp$p" && echo "deleted: /tmp$p"
+done < "$D/approved.txt"
+```
+
+### Run record (start of Phase 1, updated after Phase 2 and Phase 4)
+```bash
+SCOPE="full"   # the scope from Invocation: full, a focus word, report, dry-run, score
+D="$HOME/.mac-optimize/rebuild/$(date +%Y%m%d)"; mkdir -p "$D"; RUN="$D/run-$(date +%H%M%S).json"
+touch "$HOME/.mac-optimize/active"   # turns the guard hook on; Phase 4 removes it with rm -f
+printf '{"started":"%s","scope":"%s","teams_launched":[],"teams_finished":[],"picks":[],"df_before":"%s","df_after":null}\n' \
+  "$(date -u +%FT%TZ)" "$SCOPE" "$(df -h /System/Volumes/Data | awk 'NR==2{print $4}')" > "$RUN"
+# Update a field later with plutil (it edits JSON in place), for example:
+plutil -replace teams_finished -json '[1,4,5]' "$RUN"
+plutil -replace df_after -string "$(df -h /System/Volumes/Data | awk 'NR==2{print $4}')" "$RUN"
 ```
 
 ### Looping over a list in zsh
