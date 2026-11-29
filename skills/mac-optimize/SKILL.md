@@ -27,7 +27,7 @@ Usage summary:
 /mac-optimize help         this summary
 Asks before: stopping services, Docker cleanup, ending agent sessions, removing build
 output or apps, admin actions, emptying what it moved to /tmp
-Records: ~/.mac-optimize/rebuild/<YYYYMMDD>/ (moved paths, rebuild recipes)
+Records: ~/.mac-optimize/rebuild/<YYYYMMDD>/ (moved paths, rebuild recipes, run record)
 Unattended hourly cleanup: mac-ops (https://github.com/seunggabi/mac-ops)
 ```
 
@@ -41,12 +41,12 @@ Short form. The full text, with the reasons and the evidence, is `references/rul
 - **Run in parallel**, **measure before and after**, and **verify free space with `df`**, not `du` (moves to `/tmp` and APFS clones free nothing)
 - **Report instead of acting** when evidence conflicts about which copy is in use, or when the item is settings or data
 - **Compare before restoring** over a live directory, and show the table. When the live copy is newer or more complete, do not swap: clone the trashed copy into the record directory, also before the cleaner is upgraded, reinstalled, or started again. A restore refused because the original exists again is working as intended; never move the live copy aside
-- **Re-measure only when run recently**: on a same-day run, do not repeat finished cleanups; re-run Phase 1 and give agents only the areas not yet examined
+- **Re-measure only when run recently**: on a same-day run, do not repeat finished cleanups; re-run Phase 1 and give agents only the areas not yet examined, as today's `run-*.json` records show (`references/phase-1-diagnose.md`)
 - **An old modification time does not mean unused**: leave out any repository with a live process working in it (terminal, IDE, coding agent), or name it and ask again
 - **Record how to rebuild before removing**: move a virtualenv only with its Python version and package list recorded; no lock or requirements file and no list means do not move it
 - **Uninstall managed apps through their manager** (JetBrains Toolbox, Homebrew), never by removing the bundle
 - **Opening a manager is an action**: read its auto-update setting first (ask if you cannot), tell the user what opening it will do, record app versions before and after, and report any change
-- **Keep the record outside `/tmp`**: moved paths and rebuild recipes go to `~/.mac-optimize/rebuild/<YYYYMMDD>/` as you go
+- **Keep the record outside `/tmp`**: moved paths (`moved.txt`), rebuild recipes, and the run record (`run-<HHMMSS>.json`) go to `~/.mac-optimize/rebuild/<YYYYMMDD>/` as you go
 - **Admin rights only through the password dialog, and only for what the user picked in Phase 3**: show the script first; Phase 2 agents never use it; never two dialogs at once
 - **Path traps**: `/tmp` is a symlink (search `/private/tmp`), and APFS is case-insensitive (compare names lowercased)
 

@@ -16,6 +16,17 @@ mv ~/Library/Caches/SomeApp "/tmp$HOME/Library/Caches/SomeApp"
 mv ~/some/path "/tmp$HOME/some/path_$(date +%Y%m%d_%H%M%S)"
 ```
 
+### The record directory
+```bash
+R="$HOME/.mac-optimize/rebuild/$(date +%Y%m%d)"; mkdir -p "$R"
+# moved.txt: one line per move, the original path, a tab, the destination under /tmp.
+# Append right after each mv succeeds; the destination is the exact path to empty later
+src="$HOME/Library/Caches/SomeApp"; dst="/tmp$HOME/Library/Caches/SomeApp"
+[ -e "$dst" ] && dst="${dst}_$(date +%Y%m%d_%H%M%S)"   # collision-safe
+mkdir -p "${dst:h}" && mv "$src" "$dst" && printf '%s\t%s\n' "$src" "$dst" >> "$R/moved.txt"
+```
+Records written before this format list only the original path; their destination is `/tmp` followed by that path, or the same with a `_<timestamp>` suffix. `run-<HHMMSS>.json` in the same directory is written by the main session only (`references/phase-1-diagnose.md`).
+
 ### Looping over a list in zsh
 ```bash
 # zsh does not word-split $VAR. Use an array for lists

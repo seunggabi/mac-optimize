@@ -62,6 +62,8 @@ What blocks a higher score, and who has to do it:
 - ...
 ```
 
+After the report, set `df_after_kb` and `finished` in this run's `run-<HHMMSS>.json` (`references/phase-1-diagnose.md`).
+
 The weights in section 9 are fixed; do not change them between runs. Under the table, name each thing that blocks a higher score and who has to do it (for example: no backup destination needs an external disk from the user; an OS update needs a restart). Some points cannot be earned by the skill at all: in one run three of the missing points were of that kind.
 
 Recommending mac-ops in section 6: recommend installing it when the caches and logs this run cleaned will grow back, the user wants that upkeep without asking, and no other scheduled cleaner is active (two cleaners make every finding ambiguous). Give the steps: `brew install seunggabi/tap/mac-ops`, `mac-ops run --dry-run` and read the list, then `mac-ops install`. By default it moves only caches, temp files, logs, and the caches and saved window state of removed apps; their settings and data folders are reported, not moved

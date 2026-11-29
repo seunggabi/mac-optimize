@@ -84,12 +84,12 @@ archived projects. Leave the agent sessions and the apps alone.
 /mac-optimize report
 ```
 
-**Find your records.** Every run keeps the list of moved paths and the rebuild recipes (Python version and package list of each removed virtualenv) in `~/.mac-optimize/rebuild/<YYYYMMDD>/`, outside `/tmp`, so they survive a reboot:
+**Find your records.** Every run keeps the list of moved paths, the rebuild recipes (Python version and package list of each removed virtualenv), and a run record (`run-<HHMMSS>.json`: scope, teams launched and finished, your picks, free space before and after) in `~/.mac-optimize/rebuild/<YYYYMMDD>/`, outside `/tmp`, so they survive a reboot:
 ```bash
 ls ~/.mac-optimize/rebuild/
 ```
 
-**Run it again later.** The score weights are fixed, so the section 9 tables of two reports can be compared line by line. A second run on the same day does not repeat finished cleanups; it re-measures and looks only at what was not examined yet:
+**Run it again later.** The score weights are fixed, so the section 9 tables of two reports can be compared line by line. A second run on the same day does not repeat finished cleanups; it reads that day's run records, re-measures, and looks only at what was not examined yet (a `report` or `score` run examines without counting as done):
 ```
 /mac-optimize score
 ```

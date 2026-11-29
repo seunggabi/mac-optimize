@@ -2,6 +2,30 @@
 
 Read this file at the start of Phase 1. SKILL.md lists the phases; this file says what Phase 1 runs and how to summarize it.
 
+## The run record
+
+Before the first command, read every `run-*.json` in today's record directory (`~/.mac-optimize/rebuild/<YYYYMMDD>/`), then write this run's own `run-<HHMMSS>.json` there (local start time; skip both for `help` and for a question that starts no cleanup):
+
+```json
+{
+  "started": "2026-11-29T14:03:22+09:00",
+  "scope": "full",
+  "changes_machine": true,
+  "teams_launched": [],
+  "teams_finished": [],
+  "phase3_picks": [],
+  "df_before_kb": 0,
+  "df_after_kb": null,
+  "finished": null
+}
+```
+
+`changes_machine` is false for `report`, `dry-run` and `score`. Update the file as the run goes: `df_before_kb` from `df -k /System/Volumes/Data` (the Available column) in Phase 1, `teams_launched` when Phase 2 starts, each team in `teams_finished` when its result arrives (a team that failed or returned nothing is not finished), every pick of Phase 3 in the user's words, and `df_after_kb` and `finished` at the end of Phase 4.
+
+"Re-measure only when run recently" reads those files: a team counts as done today only when it is in `teams_finished` of a run whose `changes_machine` is true. A team that was launched and not finished, a run whose `finished` is null (interrupted), and every `report`, `dry-run` or `score` run leave that team's areas not yet examined. Picks already carried out are not offered again; say which. With no `run-*.json` but a `moved.txt` from today, the earlier run predates this record: infer what ran from `moved.txt` and say that you inferred it.
+
+## Diagnosis
+
 Get a quick picture of the system. Run these **in parallel**:
 
 ```bash
