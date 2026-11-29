@@ -2,7 +2,7 @@
 
 Read this file right before launching the teams. SKILL.md lists the phases; this file says how each team prompt is built.
 
-Launch 5 agents **at the same time** in the background, and set `teams_launched` in the run record as you launch them.
+Launch the teams of the scope (all five for full, `report`, `dry-run` and `score`) **at the same time** in the background, and set `teams_launched` in the run record as you launch them.
 
 An agent sees only the prompt you write for it, so a team prompt is built from files, never from the one-line purposes below. Right before launching team N, read its file and build the prompt from, in this order:
 1. a first line stating the scope from Invocation (full, a focus word, `report`, `dry-run`, or `score`); for Team 1 also the disk pressure from Phase 1 (`low` when the Data volume has at least 20% and at least 100GB free, both on purpose so that a small disk never counts as low; otherwise `high`) and, when mac-ops is installed, its enabled modules from `mac-ops config` and the paths its Phase 1 preview listed; then the whole of `team-N-*.md` (table below), minus every task that changes the machine when the scope is `report`, `dry-run`, or `score`

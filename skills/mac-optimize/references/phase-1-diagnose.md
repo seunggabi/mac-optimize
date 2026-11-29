@@ -2,7 +2,7 @@
 
 Read this file at the start of Phase 1. SKILL.md lists the phases; this file says what Phase 1 runs and how to summarize it.
 
-Write the run record and touch the guard marker first (`references/recipes.md`, "Run record"), then read the same day's earlier records if any.
+After writing the run record and touching the guard marker (SKILL.md, Phase 1; one record per run), read the same day's earlier records if any.
 
 Get a quick picture of the system. Run these **in parallel**:
 

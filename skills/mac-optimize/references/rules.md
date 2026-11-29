@@ -1,6 +1,6 @@
 # Core principles and Data-loss rules in full
 
-SKILL.md holds a short form of every rule below so that each run sees them. This file is the full text, with the reasons and the evidence from real runs. Read it before the first step that changes the machine (before Phase 2, or before Phase 3 on a run that launches no team), and paste the whole of it into every team prompt. Where the short form and this file seem to differ, follow the stricter of the two.
+SKILL.md holds a short form of every rule below so that each run sees them. This file is the full text, with the reasons and the evidence from real runs. Read it before Phase 2, or before Phase 3 on a run that launches no team, and paste the whole of it into every team prompt. Where the short form and this file seem to differ, this file is authoritative.
 
 ## Core principles
 
