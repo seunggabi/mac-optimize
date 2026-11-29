@@ -2,7 +2,7 @@
 
 Read this file at Phase 4 (and for the `score` scope, which prints only section 9).
 
-When everything is done, update the run record (`teams_finished`, `picks`, `df_after`), remove the guard marker (`rm -f ~/.mac-optimize/active`), and write the final report in this format:
+When everything is done, update the run record (`teams_finished`, `picks`, `df_after`, `finished`), remove the guard marker (`rm -f ~/.mac-optimize/active`), and write the final report in this format:
 
 ```
 ## Final system optimization report

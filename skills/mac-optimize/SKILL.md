@@ -46,7 +46,7 @@ Short form. The full text, with the reasons and the evidence, is `references/rul
 - **Run in parallel**, **measure before and after**, and **verify free space with `df`**, not `du` (moves to `/tmp` and APFS clones free nothing)
 - **Report instead of acting** when evidence conflicts about which copy is in use, or when the item is settings or data
 - **Compare before restoring** over a live directory, and show the table. When the live copy is newer or more complete, do not swap: clone the trashed copy into the record directory, also before the cleaner is upgraded, reinstalled, or started again. A restore refused because the original exists again is working as intended; never move the live copy aside
-- **Re-measure only when run recently**: on a same-day run, do not repeat finished cleanups; re-run Phase 1 and give agents only the areas the day's run records (`run-*.json`) do not list as finished
+- **Re-measure only when run recently**: on a same-day run, do not repeat finished cleanups; re-run Phase 1 and give agents only the areas the day's run records (`run-*.json`) do not list as finished (a `report`, `dry-run` or `score` run, or one that never reached Phase 4, does not count)
 - **An old modification time does not mean unused**: leave out any repository with a live process working in it (terminal, IDE, coding agent), or name it and ask again
 - **Record how to rebuild before removing**: move a virtualenv only with its Python version and package list recorded; no lock or requirements file and no list means do not move it (an empty list from a non-empty virtualenv means the command failed)
 - **Uninstall managed apps through their manager** (JetBrains Toolbox, Homebrew), never by removing the bundle
