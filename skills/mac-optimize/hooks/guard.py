@@ -139,6 +139,8 @@ def check(words, depth=0):
     words = [words[0].lstrip("({")] + words[1:]
     prog = words[0].rsplit("/", 1)[-1]
     args = words[1:]
+    if prog == "docker-compose":
+        prog, args = "docker", ["compose"] + args
     flags = short_flags(args)
     joined = " ".join(args)
 
@@ -174,7 +176,8 @@ def check(words, depth=0):
     if prog == "docker":
         if re.search(r"\bvolume\s+(prune|rm)\b", joined) or "--volumes" in args:
             return "docker volumes may hold database data: no volume prune/rm and no --volumes"
-        if (re.search(r"\bcompose\s+down\b", joined) or args[:1] == ["rm"]) and "v" in flags:
+        joined = " ".join(args)
+        if ((args[:1] == ["compose"] and "down" in args) or args[:1] == ["rm"]) and "v" in short_flags(args):
             return "-v removes volumes, which may hold database data"
         if re.search(r"\bsystem\s+prune\b", joined):
             return "use docker image prune / builder prune with --filter until=720h, not system prune"

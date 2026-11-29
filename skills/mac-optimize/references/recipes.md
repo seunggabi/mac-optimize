@@ -14,6 +14,12 @@ mv ~/Library/Caches/SomeApp "/tmp$HOME/Library/Caches/SomeApp"
 
 # Avoid collisions (add a timestamp when the target exists)
 mv ~/some/path "/tmp$HOME/some/path_$(date +%Y%m%d_%H%M%S)"
+
+# Record every move in moved.txt: one line per move, the destination without its /tmp prefix
+# (the source path, plus the timestamp suffix when one was added). The emptying loop matches
+# these lines exactly, so never write "src -> dst" or a note on the same line
+dst="/tmp$HOME/some/path_20261129_143022"
+printf '%s\n' "${dst#/tmp}" >> "$HOME/.mac-optimize/rebuild/$(date +%Y%m%d)/moved.txt"
 ```
 
 ### Emptying approved /tmp paths
