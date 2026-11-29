@@ -2,6 +2,8 @@
 
 A Claude Code skill that checks and cleans up a macOS system with you: it diagnoses memory, CPU, disk, services and auto-start items, cleans what is safe to clean, asks you about everything else, and ends with a before/after report and a 100-point score.
 
+Want unattended hourly cleanup instead of a one-time checkup? See [mac-ops](https://github.com/seunggabi/mac-ops).
+
 ## Install
 
 ```bash
