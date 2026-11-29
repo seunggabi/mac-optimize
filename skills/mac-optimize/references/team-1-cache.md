@@ -7,7 +7,7 @@ Tasks:
 - `npm cache clean --force`
 - Move log files older than 30 days in `~/Library/Logs` to `/tmp/`
 - Clean browser caches (Whale, Chrome, and so on) by moving them to `/tmp/`
-- Clean the safe parts of JetBrains caches (`Toolbox/download`, `Toolbox/temp`). Never move `Toolbox/backup` or the cache folders of an older version next to the installed one (Data-loss rules): report their sizes for the Phase 3 question
+- Clean the safe parts of JetBrains caches: `Toolbox/temp`, and in `Toolbox/download` only regular `*.dmg` files not modified (by the newer of mtime and ctime) within 7 days and not held open, because a recent one can be a download in progress. When mac-ops cleans on schedule with `cache-cleanup` enabled, leave `Toolbox/download` to it (mac-ops from 2.0.1 moves those DMGs itself, with the same age rule) and report it as "left to mac-ops". Never move `Toolbox/backup` or the cache folders of an older version next to the installed one (Data-loss rules): report their sizes for the Phase 3 question
 - In `~/Library/Logs/JetBrains`, move log directories of versions lower than the installed one, and of products that are not installed, to `/tmp/` (read the installed version with `defaults read "<app>/Contents/Info.plist" CFBundleShortVersionString`)
 - In the user temp directory (`getconf DARWIN_USER_TEMP_DIR`), list the largest top-level items with their size and modification time. Report only; do not move anything there (sockets, `TemporaryItems`, `com.apple.*`, and `*.code_sign_clone` entries can belong to live daemons or updaters)
 - Measure size before and after each task
