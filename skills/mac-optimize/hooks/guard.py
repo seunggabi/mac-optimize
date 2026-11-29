@@ -23,7 +23,7 @@ MAX_MARKER_HOURS = 12
 TMP_PREFIXES = ("/tmp/", "/private/tmp/")
 TMP_VAR_PREFIXES = ("/tmp$", "/private/tmp$")  # "/tmp$p", "/tmp$HOME/..." as in recipes.md
 TMP_ROOT_VARS = ("$HOME", "${HOME}", "$HOME/", "${HOME}/")
-RESERVED = {"do", "then", "else", "elif", "if", "while", "until", "!", "{", "}", "time", "done", "fi"}
+RESERVED = {"do", "then", "else", "elif", "if", "while", "until", "!", "{", "}", "done", "fi"}
 WRAPPERS = {"sudo", "command", "exec", "nohup", "env", "time", "nice"}
 SHELLS = {"sh", "bash", "zsh", "dash"}
 MIN_DOCKER_UNTIL_HOURS = 720
@@ -61,7 +61,12 @@ def simple_commands(command):
         yield current
 
 
-WRAPPER_VALUE_OPTS = {"-u", "-g", "-C", "-h", "-p", "-n", "-U", "-D", "-r", "-t", "-S"}
+# Options that take a value, per wrapper; any other option is a plain flag (sudo -n, time -p)
+WRAPPER_VALUE_OPTS = {
+    "sudo": {"-u", "-g", "-C", "-h", "-p", "-U", "-D", "-r", "-t", "-T"},
+    "nice": {"-n"},
+    "env": {"-u", "-P"},
+}
 
 
 def strip_prefix(words):
@@ -74,10 +79,12 @@ def strip_prefix(words):
         if w in RESERVED or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w):
             i += 1
             continue
-        if w.rsplit("/", 1)[-1] in WRAPPERS:
+        name = w.rsplit("/", 1)[-1]
+        if name in WRAPPERS:
+            takes_value = WRAPPER_VALUE_OPTS.get(name, set())
             i += 1
             while i < len(words) and words[i].startswith("-") and words[i] != "--":
-                i += 2 if words[i] in WRAPPER_VALUE_OPTS else 1  # sudo -u root, nice -n 5, env -u NAME
+                i += 2 if words[i] in takes_value else 1  # sudo -u root, nice -n 5, env -u NAME
             if i < len(words) and words[i] == "--":
                 i += 1
             continue
@@ -211,7 +218,10 @@ def main():
     if data.get("tool_name") != "Bash" or not active():
         return 0
     command = (data.get("tool_input") or {}).get("command") or ""
-    for words in simple_commands(command):
+    # Also judge what runs inside $(...) and backticks, e.g. echo `rm -rf ~/x`
+    inner = re.findall(r"`([^`]*)`|\$\(([^()]*)\)", command)
+    pieces = [command] + [a or b for a, b in inner]
+    for words in (w for piece in pieces for w in simple_commands(piece)):
         reason = check(words)
         if reason:
             print("mac-optimize guard blocked: " + reason, file=sys.stderr)
