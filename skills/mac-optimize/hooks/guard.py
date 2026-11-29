@@ -143,7 +143,17 @@ def is_kill_signal(args):
 
 
 def check(words, depth=0):
+    raw = words
     words = strip_prefix(words)
+    # Fail closed behind a wrapper: its options are not all known (timeout -s KILL 60, arch -arch
+    # x86_64), so judge every later position as the start of a command, not only the one guessed
+    skipped = raw[:len(raw) - len(words)]
+    wrapper_at = next((k for k, w in enumerate(skipped) if w.rsplit("/", 1)[-1].lower() in WRAPPERS), None)
+    if wrapper_at is not None and depth < DEPTH_LIMIT:
+        for k in range(wrapper_at + 1, len(raw)):
+            reason = check(raw[k:], depth + 1)
+            if reason:
+                return reason
     if not words:
         return None
     words = [words[0].lstrip("({")] + words[1:]
