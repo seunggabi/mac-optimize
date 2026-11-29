@@ -7,7 +7,7 @@ Tasks:
 - `npm cache clean --force`
 - Move log files older than 30 days in `~/Library/Logs` to `/tmp/`
 - Clean browser caches (Whale, Chrome, and so on) by moving them to `/tmp/`
-- Clean the safe parts of JetBrains caches (backup, download, temp). Leave `~/Library/Caches/JetBrains/Toolbox/backup` out in a run where Toolbox updated an IDE: it holds the previous builds for rollback
+- Clean the safe parts of JetBrains Toolbox caches (download, temp). Never move `~/Library/Caches/JetBrains/Toolbox/backup` or the cache directory of an older IDE version (`~/Library/Caches/JetBrains/<Product><older version>`), whenever the update happened: they are the rollback. Report each with its size, the builds or version it holds (`ls`), and the installed version of that IDE, for the Phase 3 question
 - In `~/Library/Logs/JetBrains`, move log directories of versions lower than the installed one, and of products that are not installed, to `/tmp/` (read the installed version with `defaults read "<app>/Contents/Info.plist" CFBundleShortVersionString`)
 - In the user temp directory (`getconf DARWIN_USER_TEMP_DIR`), list the largest top-level items with their size and modification time. Report only; do not move anything there (sockets, `TemporaryItems`, `com.apple.*`, and `*.code_sign_clone` entries can belong to live daemons or updaters)
 - Measure size before and after each task
