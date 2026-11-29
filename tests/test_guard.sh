@@ -73,6 +73,7 @@ t 2 'timeout 10 rm -rf ~/x'
 t 2 'arch -arm64 rm -rf ~/x'
 t 2 'script -q /dev/null rm -rf ~/x'
 t 2 'RM -rf ~/x'
+t 2 "sh -c 'echo $(printf 'x %.0s' $(seq 1 450))'"
 t 2 'timeout -s KILL 60 rm -rf ~/x'
 t 2 'timeout --signal=KILL 60 mac-ops purge --all'
 t 2 'caffeinate -t 600 rm -rf ~/x'
