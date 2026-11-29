@@ -32,6 +32,7 @@ If `mac-ops help` does not list `runs`, the installed version is older than this
 
 - The cleaned-item count is not comparable across mac-ops versions: read `mac-ops runs` and the paths in `list-trash`, not the totals
 - A cache or log of an installed or running app that mac-ops moved is a finding to report
+- Folders macOS protects are skipped when mac-ops lacks Full Disk Access; that is expected, not a failure. If the user wants them cleaned, point them to the mac-ops README for where the scheduled agent's access is granted (it goes to the shell that runs the script, not to the script). Never change privacy settings yourself
 - No command of this skill empties the mac-ops trash. Never delete `~/.mac-ops/.trash` by hand and never edit its index. Where `mac-ops help` lists `purge --all` (it deletes every item, expired or not, after a typed `yes` in a terminal), it is the user's to run in their own terminal, like `monitor kill`: give them the line, never run it from this skill, and never feed it input
 
 ## Previewing a run
@@ -52,6 +53,6 @@ Every real run and `purge` deletes what has expired. Versions differ in how long
 - After a failed `install` or `monitor setup`, check `mac-ops status` for a BROKEN agent line
 - **Removing it** is the user's pick: `mac-ops uninstall` removes the cleanup agent only; `mac-ops monitor unsetup` removes the monitor agent. `~/.mac-ops` (trash, logs, config) is kept. If either exits non-zero, report what it says was not removed
 - **After upgrading it**: `mac-ops status` still shows the last run of the old version until the next hourly run. Read `mac-ops runs` after that run before calling the upgrade verified; a preview and a start check prove less than the first scheduled run does
-- **Process killers**: a log line saying that a process check or the ignore rules were unavailable, and that nothing was signalled, is a refusal, not a malfunction to fix
+- **Refusals**: a log line saying that a process check or the ignore rules were unavailable or not loaded, and that nothing was signalled or moved, is a refusal, not a malfunction to fix. The process killers refuse that way, and so do the file modules for each item they would have moved. Report the line; never edit the ignore file or its permissions to get past it
 - **`monitor kill` is the user's to run**: it asks which PIDs to end and refuses PIDs of the shell it runs from, its terminal, and a shell with no controlling terminal, which includes a coding-agent tool shell. Never run it from this skill: give the user the line `mac-ops monitor kill` to run in a Terminal window of their own, other than the target's terminal. In Claude Code `! mac-ops monitor kill` is the shortcut; if it says the shell has no controlling terminal, use a Terminal window. Never work around a refusal (no pty wrapper such as `script`, no other shell, no `kill` in its place)
 - **The `mac-ops mcp` server**, where `mac-ops help` lists it, is read-only: its tools are the read-only commands above. Its dry-run tool holds the run lock while it runs, like `run --dry-run`
