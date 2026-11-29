@@ -11,6 +11,8 @@ An agent sees only the prompt you write for it, so a team prompt is built from f
 4. the whole of `recipes.md`; for `report`, `dry-run`, and `score`, preceded by the line "These recipes are reference only: run none of them."
 5. a hard limit for the final report
 
+For Team 1, add after the scope line the disk pressure from Phase 1 with its numbers ("Disk pressure: low, 642 GB free (69%)").
+
 For Team 1, when mac-ops cleans on schedule (see `mac-ops.md`, "Two cleaners"), add after the scope line one line naming the mac-ops modules that are enabled and the Team 1 tasks they replace, for example "mac-ops cleans hourly with log and browser enabled: skip the ~/Library/Logs task and the Safari, Chrome and Firefox caches".
 
 If a team file cannot be read, do not launch that team; say which file is missing.

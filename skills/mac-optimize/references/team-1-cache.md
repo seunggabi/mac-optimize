@@ -2,6 +2,8 @@
 
 This file is the body of Team 1's prompt. Core principles and Data-loss rules (`references/rules.md`) and the security keyword list from SKILL.md are pasted into the same prompt, and the prompt states the scope in its first line; where this file seems to allow more, they and the scope win.
 
+When the prompt says the disk pressure is low, run only the cache managers' own commands (`pip cache purge`, `npm cache clean --force`) and move nothing: a move to `/tmp` keeps the bytes on the same volume, so it frees nothing until `/tmp` is emptied, and a reboot then removes the only copy. List every item the tasks below would move instead, with its path, size, modification time and why it is safe, as "move candidates" for the Phase 3 question. When the pressure is high, or the prompt does not state it, run the tasks as written.
+
 When the prompt names mac-ops modules that are enabled, skip the tasks it says they replace and report them as "left to mac-ops" (`references/mac-ops.md`, "Two cleaners"). Everything else below still runs.
 
 Tasks:

@@ -37,6 +37,7 @@ Short form. The full text, with the reasons and the evidence, is `references/rul
 
 - **Safety first**: never `rm -rf` an original location. Use a cache manager's own purge/clean command, otherwise move the target to `/tmp/` (recoverable only until `/tmp` is cleaned). The one allowed deletion is emptying paths this run moved under `/tmp`, after the user approves
 - **Never touch security software** (keywords at the end of this file). The one exception is a dead leftover the user explicitly picks after being told what it is, acted on only by the main session in Phase 3 after every check in `references/follow-up.md`; Phase 2 agents only report it
+- **Move only when space is short**: with low disk pressure (Phase 1), Team 1 runs only cache managers' own commands and lists move candidates; moves happen only for Phase 3 picks
 - **Run in parallel**, **measure before and after**, and **verify free space with `df`**, not `du` (moves to `/tmp` and APFS clones free nothing)
 - **Report instead of acting** when evidence conflicts about which copy is in use, or when the item is settings or data
 - **Compare before restoring** over a live directory, and show the table. When the live copy is newer or more complete, do not swap: clone the trashed copy into the record directory, also before the cleaner is upgraded, reinstalled, or started again. A restore refused because the original exists again is working as intended; never move the live copy aside
